@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Go WebSocket Client</title>
+</head>
+<body>
+    <h1>WebSocket Echo Test</h1>
+    <input type="text" id="messageInput" placeholder="Type message here..." />
+    <button onclick="sendMessage()">Send Message</button>
+    <h2>Log:</h2>
+    <div id="log"></div>
+
+    <script>
+        // Establish a WebSocket connection to our Go server.
+        // Use 'ws://' for HTTP and 'wss://' for HTTPS.
+        const ws = new WebSocket("ws://localhost:8080/ws");
+        const logDiv = document.getElementById("log");
+        const messageInput = document.getElementById("messageInput");
+
+        // Fired when the connection is successfully opened.
+        ws.onopen = function(event) {
+            console.log("Connection opened.");
+            logDiv.innerHTML += "<p>Status: Connected</p>";
+        };
+
+        // Fired when a message is received from the server.
+        ws.onmessage = function(event) {
+            console.log("Received:", event.data);
+            logDiv.innerHTML += `<p>Received: ${event.data}</p>`;
+        };
+
+        // Fired when the connection is closed.
+        ws.onclose = function(event) {
+            console.log("Connection closed.");
+            logDiv.innerHTML += "<p>Status: Disconnected</p>";
+        };
+
+        // Fired when an error occurs.
+        ws.onerror = function(error) {
+            console.log("Error:", error);
+            logDiv.innerHTML += "<p>Error occurred.</p>";
+        };
+
+        // Function to send a message to the server.
+        function sendMessage() {
+            const message = messageInput.value;
+            if (message === "") return;
+            ws.send(message);
+            logDiv.innerHTML += `<p>Sent: ${message}</p>`;
+            messageInput.value = "";
+        }
+    </script>
+</body>
+</html>
